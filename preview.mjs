@@ -1,0 +1,22 @@
+﻿import fs from 'node:fs'
+const slugs=fs.readdirSync('dist/experiences',{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name)
+const trips=fs.readdirSync('dist/our-heritages',{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name)
+for(const [input,output] of [['index','Preview'],['contact-us/index','Contact'],['gallery/index','Gallery'],['our-heritages/index','Excursions'],...trips.map(s=>['our-heritages/'+s+'/index','Excursion-'+s]),['about-us/index','About'],['packages/index','Rooms'],['our-foods/index','Dining'],['experiences/index','Experiences'],...slugs.map(s=>['experiences/'+s+'/index','Experience-'+s])]){
+ const html=fs.readFileSync('dist/'+input+'.html','utf8')
+ .replace(/<script type="module" src="(\/[^"]+)"><\/script>/g,(_,src)=>'<script type="module">'+fs.readFileSync('dist'+src,'utf8')+'</script>')
+ .replace(/(href="|src="|data-photo="|poster="|srcset="|, )(\/(?:_astro|images)\/)/g,'$1./dist$2')
+ .replaceAll('href="/contact-us/"','href="Contact.html"')
+ .replaceAll('href="/gallery/"','href="Gallery.html"')
+ .replaceAll('href="/about-us/"','href="About.html"')
+ .replaceAll('data-images="/images/','data-images="./dist/images/').replaceAll(',/images/',',./dist/images/')
+ .replaceAll('href="/our-heritages/"','href="Excursions.html"')
+ .replace(/href="\/our-heritages\/([a-z-]+)\/"/g,'href="Excursion-$1.html"')
+ .replaceAll('href="/experiences/"','href="Experiences.html"')
+ .replace(/href="\/experiences\/([a-z-]+)\/"/g,'href="Experience-$1.html"')
+ .replaceAll('href="/packages/#','href="Rooms.html#')
+ .replaceAll('href="/packages/"','href="Rooms.html"')
+ .replaceAll('href="/our-foods/"','href="Dining.html"')
+ .replaceAll('href="/#','href="Preview.html#')
+ .replaceAll('href="/"','href="Preview.html"')
+ fs.writeFileSync(output+'.html',html)
+}

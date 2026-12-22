@@ -1,0 +1,137 @@
+﻿---
+import Header from '../Header.astro'
+import Footer from '../Footer.astro'
+import guests from '../guest-photos.json'
+import '../style.css'
+const photos=[
+ ['Pool','A view over the garden pool','gallery/6-540','gallery/6-1440'],
+ ['Garden','Golden flowers above the courtyard','gallery/2-540','gallery/2-1440'],
+ ['Rooms','The Queen Suite','rooms/queen-0-640','rooms/queen-0-1440'],
+ ['Dining','Pot biriyani','dining/0','dining/biriyani'],
+ ['Heritage','An open volume from the book collection','gallery/9-540','gallery/9-1440'],
+ ['Garden','A quiet corner of the garden','gallery/0-540','gallery/0-1440'],
+ ['Pool','Blossoms reflected in the water','gallery/7-540','gallery/7-1440'],
+ ['Rooms','The Muragala room','rooms/muragala-0-640','rooms/muragala-0-1440'],
+ ['Dining','The restaurant terrace','terrace640','terrace1600'],
+ ['Garden','Yellow blooms against the sky','gallery/4-540','gallery/4-1440'],
+ ['Heritage','Books from the Waasala collection','gallery/10-540','gallery/10-1440'],
+ ['Pool','A curtain of flowers by the pool','gallery/8-540','gallery/8-1440'],
+ ['Rooms','The King Suite','rooms/king-0-640','rooms/king-0-1440'],
+ ['Dining','Chef’s salad','food640','food1600'],
+ ['Garden','Flowering vines along the pool wall','gallery/3-540','gallery/3-1440'],
+ ...(guests as {id:string,caption:string}[]).map(({id,caption})=>['Guest moments',caption,'gallery/'+id+'-540','gallery/'+id+'-1440'])
+]
+const filters=['All',...new Set(photos.map(row=>row[0]))]
+const url='https://waasalaecoluxury.com/gallery/'
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Photo Gallery | Waasala Eco Luxury, Anuradhapura</title>
+<meta name="description" content="See Waasala Eco Luxury in Anuradhapura through photographs of the garden pool, flowering vines, rooms, Sri Lankan dining and the hotel’s book collection."/>
+<link rel="canonical" href={url}/>
+<script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'ImageGallery',url,name:'Waasala Eco Luxury photo gallery',image:photos.map(row=>new URL('/images/'+row[3]+'.webp',url).href)})}/>
+</head>
+<body>
+<Header/>
+<main>
+<section class="banner">
+<img fetchpriority="high" src="/images/gallery/6-1440.webp" srcset="/images/gallery/6-540.webp 540w, /images/gallery/6-1440.webp 1440w" alt="The outdoor pool surrounded by green hedges and garden loungers"/>
+<div><p class="eyebrow">Waasala Eco Luxury</p><h1>Photo <em>gallery</em></h1><a href="#collection">Browse photographs ↓</a></div>
+</section>
+<section class="wrap" id="collection" aria-label="Hotel photographs">
+<div class="filters" role="group" aria-label="Filter photographs">
+{filters.map((label,i)=><button aria-pressed={i===0?'true':'false'}>{label}</button>)}
+<span id="count" aria-live="polite">{photos.length} photos</span>
+</div>
+<div class="tiles">
+{photos.map(([category,caption,thumb,full],i)=>
+<button data-category={category} data-photo={'/images/'+full+'.webp'} aria-label={'Enlarge '+caption}>
+<img src={'/images/'+thumb+'.webp'} loading={i<3?'eager':'lazy'} alt={caption}/>
+<span aria-hidden="true">⤢</span>
+</button>)}
+</div>
+</section>
+<section class="share">
+<p class="eyebrow">Guest moments</p><h2>A memory from your stay</h2>
+<p>Have a favourite photo from Waasala? Send it to the hotel on WhatsApp with a short caption. Please include permission from everyone pictured if you’d like us to feature it here.</p>
+<a class="cta" href="https://wa.me/94777999197?text=Hello%20Waasala%2C%20I%20would%20like%20to%20share%20a%20photo%20from%20my%20stay.">Share on WhatsApp ↗</a>
+</section>
+</main>
+<Footer/>
+<dialog aria-label="Photo viewer">
+<button aria-label="Close photo">×</button><img alt=""/>
+<div><button aria-label="Previous photo">←</button><span aria-live="polite"></span><button aria-label="Next photo">→</button></div>
+</dialog>
+<script>
+const tiles=Array.from(document.querySelectorAll<HTMLButtonElement>('.tiles button'))
+const controls=document.querySelectorAll<HTMLButtonElement>('.filters button')
+const viewer=document.querySelector('dialog')!
+const image=viewer.querySelector('img')!
+const [exit,back,forward]=viewer.querySelectorAll('button')
+let visible=tiles,index=0,start=0
+controls.forEach((b,i)=>b.onclick=()=>{
+ controls.forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+ tiles.forEach(t=>t.hidden=i!==0 && t.dataset.category!==b.textContent)
+ visible=tiles.filter(t=>!t.hidden)
+ document.querySelector('#count')!.textContent=visible.length+(visible.length===1?' photo':' photos')
+})
+function show(n:number){
+ index=(n+visible.length)%visible.length
+ const current=visible[index]
+ image.src=current.dataset.photo!
+ image.alt=current.querySelector('img')!.alt
+ viewer.querySelector('span')!.textContent=(index+1)+' / '+visible.length+' · '+image.alt
+}
+tiles.forEach(t=>t.onclick=()=>{show(visible.indexOf(t));viewer.showModal()})
+exit.onclick=()=>viewer.close()
+back.onclick=()=>show(index-1)
+forward.onclick=()=>show(index+1)
+viewer.onkeydown=e=>{
+ if(e.key==='ArrowRight')show(index+1)
+ if(e.key==='ArrowLeft')show(index-1)
+}
+image.ontouchstart=e=>start=e.touches[0].clientX
+image.ontouchend=e=>{
+ const distance=start-e.changedTouches[0].clientX
+ if(Math.abs(distance)>55)show(index+Math.sign(distance))
+}
+</script>
+<style>
+.banner{position:relative;isolation:isolate;min-height:clamp(360px,53svh,700px);display:flex;align-items:center;padding:0 7%;background:#183d32;color:white}
+.banner img,.banner:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.banner:before{content:"";background:linear-gradient(90deg,#081e19db,#081e190d);z-index:-1}
+.banner a{border-bottom:1px solid #c6a13a;padding-bottom:6px}
+.wrap{margin-top:48px}
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:0 0 30px}
+.filters button{padding:9px 20px;border:1px solid #b3c1b9;border-radius:26px;font-size:14px}
+.filters button[aria-pressed=true]{background:#183d32;color:white;border-color:#183d32}
+#count{margin-left:auto;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tiles button{position:relative;aspect-ratio:1.24;overflow:hidden;background:#e4eae4}
+.tiles img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.tiles button:hover img{transform:scale(1.04)}
+.tiles span{position:absolute;bottom:10px;right:10px;background:#102f25c9;color:white;border-radius:50%;width:34px;line-height:34px;font-size:21px}
+.share{text-align:center;background:#e9eee6;padding:64px 6%}
+.share p{max-width:620px;margin:auto}
+.cta{display:inline-block;margin-top:26px}
+dialog{margin:auto;width:min(1080px,96vw);background:#102c23;color:white}
+dialog::backdrop{background:#061712eb}
+dialog img{width:100%;height:74svh;object-fit:contain}
+dialog>button{position:absolute;right:8px;top:8px;background:#102c23}
+dialog div{display:flex;align-items:center;justify-content:space-between;text-align:center;font-size:14px}
+dialog button{padding:8px 18px;font-size:26px}
+@media(max-width:760px){
+.tiles{grid-template-columns:1fr 1fr;gap:8px}
+.tiles button{aspect-ratio:.88}
+.filters button{font-size:13px;padding:8px 14px}
+h1{font-size:12vw}
+.banner{align-items:end;padding-bottom:55px}
+.banner:before{background:linear-gradient(0deg,#081e19ed,#081e1911)}
+dialog img{height:61svh}
+}
+</style>
+</body>
+</html>

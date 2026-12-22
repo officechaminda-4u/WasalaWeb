@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.env*
+audit/
+Photos/
+
+.vercel/
+Requirements/
+/*.html
+/*.zip
+*.log

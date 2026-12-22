@@ -1,0 +1,12 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#b6883b" aria-hidden="true" class="moon">
+<defs>
+<g id="leaf">
+<path d="M300 18Q258 58 300 97Q342 58 300 18ZM300 29Q275 60 300 86Q325 60 300 29ZM300 47v48M300 118Q277 155 300 191Q323 155 300 118Z"/>
+<path d="M300 84q-7-22-14-15t7 6M300 84q7-22 14-15t-7 6"/>
+<circle cx="300" cy="107" r="4"/>
+</g>
+</defs>
+{[68,101,106,182,188,200,204,284,289,298].map(r=><circle cx="300" cy="300" r={r}/>)}
+{Array.from({length:36},(_,i)=><use href="#leaf" transform={'rotate('+i*10+' 300 300)'}/>)}
+{Array.from({length:18},(_,i)=><path d="M300 300Q247 262 300 202Q353 262 300 300Z" transform={'rotate('+i*20+' 300 300)'}/>)}
+</svg>

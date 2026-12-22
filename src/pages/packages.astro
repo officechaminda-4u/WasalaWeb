@@ -1,0 +1,122 @@
+﻿---
+import Header from '../Header.astro'
+import Footer from '../Footer.astro'
+import rooms from '../rooms.json'
+import '../style.css'
+const url='https://waasalaecoluxury.com/packages/'
+const descriptions:Record<string,string>={
+ muragala:'The guardian figure on Sri Lankan guard stones inspired the artwork above the bed.',
+ sandakadapahana:'The carved moonstone found at ancient Sri Lankan doorways gives this room its name.',
+ mask:'Colourful masks from Sri Lankan dance and folklore feature on the green wall above the bed.',
+ sigiriya:'Art inspired by the painted figures of Sigiriya brings a piece of the rock fortress indoors.',
+ wondertree:'A coconut palm stretches above the bed in this tribute to Sri Lanka’s “Tree of Life”.',
+ perahara:'A procession above the bed recalls the annual Esala Perahera in Kandy.',
+ stargate:'The curious rock carving at Ranmasu Uyana in Anuradhapura inspired this room’s design.',
+ bathik:'Patterned fabrics and bright accents celebrate the island’s tradition of batik making.',
+ king:'A separate living area and workspace give you room to settle in. Step outside to a private garden with an outdoor Jacuzzi.',
+ queen:'Doors beside the bed open towards the greenery. Enjoy your own private garden and outdoor Jacuzzi.'
+}
+const groups=[{id:'rooms',name:'Themed rooms',items:rooms.slice(0,8)},{id:'suites',name:'Garden suites',items:rooms.slice(8)}]
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Rooms &amp; Suites in Anuradhapura | Waasala Eco Luxury</title>
+<meta name="description" content="Browse eight themed rooms and two suites at Waasala Eco Luxury in Anuradhapura. Compare photos and explore the King and Queen suites with private gardens and outdoor Jacuzzis."/>
+<link rel="canonical" href={url}/>
+<script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',url,name:'Rooms & Suites at Waasala Eco Luxury',mainEntity:{'@type':'ItemList',itemListElement:rooms.map(({id,title,photos},i)=>({'@type':'ListItem',position:i+1,item:{'@type':'HotelRoom',name:title,url:url+'#'+id,description:descriptions[id],image:new URL(photos[0]+'-1440.webp',url).href}}))}})}/>
+</head>
+<body>
+<Header/>
+<main>
+<section class="intro">
+<div>
+<p class="eyebrow">Stay in Anuradhapura</p>
+<h1>Rooms <em>&amp;<br/> Suites</em></h1>
+<p>Choose from eight rooms inspired by Sri Lankan art and history, or retreat to a suite with a private garden and outdoor Jacuzzi.</p>
+<div class="links"><a href="#rooms">Rooms ↓</a><a href="#suites">Suites ↓</a></div>
+</div>
+<figure><img src="/images/rooms/queen-0-1440.webp" fetchpriority="high" alt="Canopy bed beside the garden doors of the Queen Suite"/><figcaption><a href="#queen">The Queen Suite ↘</a></figcaption></figure>
+</section>
+{groups.map(group=><section class="wrap" id={group.id}>
+<p class="eyebrow">Waasala Eco Luxury</p>
+<h2>{group.name}</h2>
+<div class="cards">
+{group.items.map(({id,title,photos})=><article id={id}>
+<button class="photo" data-images={photos.join(',')} data-title={title} aria-label={'View photos of '+title}>
+<img src={photos[0]+'-640.webp'} loading="lazy" alt={title+' bedroom'}/>
+<span>View {photos.length} photos　⤢</span>
+</button>
+<h3>{title}</h3>
+<p>{descriptions[id]}</p>
+<a class="enquire" href={'https://wa.me/94777999197?text='+encodeURIComponent('Hello Waasala, could you share rates and availability for '+title+'?')}>Enquire on WhatsApp ↗</a>
+</article>)}
+</div>
+</section>)}
+</main>
+<Footer/>
+<dialog aria-label="Room photos">
+<button class="close" aria-label="Close gallery">×</button>
+<img alt=""/>
+<div><button aria-label="Previous photo">←</button><span aria-live="polite"></span><button aria-label="Next photo">→</button></div>
+</dialog>
+<script>
+const gallery=document.querySelector('dialog')!
+const [close,prev,next]=gallery.querySelectorAll('button')
+const photo=gallery.querySelector('img')!
+let images:string[]=[],title='',index=0
+function show(n:number){
+ index=(n+images.length)%images.length
+ photo.src=images[index]+'-1440.webp'
+ photo.alt=title+' · '+(index+1)+' / '+images.length
+ gallery.querySelector('span')!.textContent=photo.alt
+}
+document.querySelectorAll<HTMLButtonElement>('.photo').forEach(button=>{
+ button.onclick=()=>{
+ images=button.dataset.images!.split(',')
+ title=button.dataset.title!
+ show(0)
+ gallery.showModal()
+ }
+})
+close.onclick=()=>gallery.close()
+prev.onclick=()=>show(index-1)
+next.onclick=()=>show(index+1)
+gallery.onkeydown=e=>{
+ if(e.key==='ArrowRight')show(index+1)
+ if(e.key==='ArrowLeft')show(index-1)
+}
+</script>
+<style>
+.intro{background:#183d32;color:#fdfbf7;display:grid;grid-template-columns:44% 56%}
+.intro>div{padding:clamp(48px,6vw,110px) 6vw;align-self:center}
+h1{font-size:clamp(62px,7.6vw,132px)}
+figure,.photo{position:relative}
+figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+figcaption,.photo span,.close{position:absolute;bottom:18px;right:18px;background:#14332eef;color:white;padding:10px 17px;font-size:14px}
+.links{display:flex;gap:32px;margin-top:28px}
+.links a,.enquire{border-bottom:1px solid #c6a13a;padding-bottom:4px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:54px 4vw}
+article{display:flex;align-items:start;flex-direction:column}
+article p{margin:12px 0 20px;max-width:55ch}
+.enquire{margin-top:auto;font-size:14px}
+.photo,.photo img{width:100%;aspect-ratio:3/2;object-fit:cover}
+dialog{margin:auto;background:#183d32;color:white;width:min(94vw,960px)}
+dialog::backdrop{background:#061712dc}
+dialog img{width:100%;height:72svh;object-fit:contain}
+dialog div{display:flex;align-items:center;justify-content:space-between;text-align:center}
+dialog button{font-size:26px;padding:8px 18px}
+.close{bottom:auto;top:12px;font-size:26px}
+@media(max-width:760px){
+.intro,.cards{grid-template-columns:1fr}
+figure{height:65vw}
+.intro>div{padding:38px 7%}
+h1{font-size:clamp(39px,11vw,68px);margin-bottom:20px}
+br{display:none}
+dialog img{height:55svh}
+}
+</style>
+</body>
+</html>

@@ -1,0 +1,103 @@
+[
+  {
+    "id": "muragala",
+    "title": "The Muragala",
+    "photos": [
+      "/images/rooms/muragala-0",
+      "/images/rooms/muragala-1",
+      "/images/rooms/muragala-2",
+      "/images/rooms/muragala-3"
+    ]
+  },
+  {
+    "id": "sandakadapahana",
+    "title": "The Sadakada Pahana",
+    "photos": [
+      "/images/rooms/sandakadapahana-0",
+      "/images/rooms/sandakadapahana-1",
+      "/images/rooms/sandakadapahana-2",
+      "/images/rooms/sandakadapahana-3",
+      "/images/rooms/sandakadapahana-4"
+    ]
+  },
+  {
+    "id": "mask",
+    "title": "The Mask",
+    "photos": [
+      "/images/rooms/mask-0",
+      "/images/rooms/mask-1",
+      "/images/rooms/mask-2",
+      "/images/rooms/mask-3"
+    ]
+  },
+  {
+    "id": "sigiriya",
+    "title": "The Frescoes of Sigiriya",
+    "photos": [
+      "/images/rooms/sigiriya-0",
+      "/images/rooms/sigiriya-1",
+      "/images/rooms/sigiriya-2",
+      "/images/rooms/sigiriya-3"
+    ]
+  },
+  {
+    "id": "wondertree",
+    "title": "The Wonder Tree",
+    "photos": [
+      "/images/rooms/wondertree-0",
+      "/images/rooms/wondertree-1",
+      "/images/rooms/wondertree-2",
+      "/images/rooms/wondertree-3"
+    ]
+  },
+  {
+    "id": "perahara",
+    "title": "The Kandy Perahera",
+    "photos": [
+      "/images/rooms/perahara-0",
+      "/images/rooms/perahara-1",
+      "/images/rooms/perahara-2",
+      "/images/rooms/perahara-3"
+    ]
+  },
+  {
+    "id": "stargate",
+    "title": "The Star Gate",
+    "photos": [
+      "/images/rooms/stargate-0",
+      "/images/rooms/stargate-1",
+      "/images/rooms/stargate-2",
+      "/images/rooms/stargate-3"
+    ]
+  },
+  {
+    "id": "bathik",
+    "title": "The Batik",
+    "photos": [
+      "/images/rooms/bathik-0",
+      "/images/rooms/bathik-1",
+      "/images/rooms/bathik-2",
+      "/images/rooms/bathik-3"
+    ]
+  },
+  {
+    "id": "king",
+    "title": "The King Suite",
+    "photos": [
+      "/images/rooms/king-0",
+      "/images/rooms/king-1",
+      "/images/rooms/king-2",
+      "/images/rooms/king-3"
+    ]
+  },
+  {
+    "id": "queen",
+    "title": "The Queen Suite",
+    "photos": [
+      "/images/rooms/queen-0",
+      "/images/rooms/queen-1",
+      "/images/rooms/queen-2",
+      "/images/rooms/queen-3"
+    ]
+  }
+]

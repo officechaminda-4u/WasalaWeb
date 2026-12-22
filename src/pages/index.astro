@@ -1,0 +1,75 @@
+---
+import '../style.css'
+import Offers from '../Offers.astro'
+import Heritage from '../Heritage.astro'
+import {ibe} from '../booking.js'
+import Header from '../Header.astro'
+import Footer from '../Footer.astro'
+const base='https://waasalaecoluxury.com'
+const slides=[['gallery/6-','The garden pool'],['room','Guest rooms'],['entrance','The courtyard']]
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Waasala Eco Luxury | Garden hotel in Anuradhapura, Sri Lanka</title>
+<meta name="description" content="Explore Waasala Eco Luxury in Anuradhapura, Sri Lanka. Discover the garden pool, guest rooms and Sri Lankan dining, and enquire about your stay."/>
+<link rel="canonical" href={base+'/'}/>
+<script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Hotel',name:'Waasala Eco Luxury',url:base,address:{'@type':'PostalAddress',addressLocality:'Anuradhapura',addressCountry:'LK'},image:base+'/images/pool1600.webp'})}/>
+</head>
+<body>
+<Header/>
+
+<main>
+<section class="hero">
+{slides.map(([img,title],i)=><img class:list={['scene',{active:i===0}]} src={'/images/'+img+(i?'1600':'1440')+'.webp'} srcset={'/images/'+img+(i?'640.webp 640w':'540.webp 540w')+', /images/'+img+(i?'1600.webp 1600w':'1440.webp 1440w')} alt={title} fetchpriority={i===0?'high':'low'}/>)}
+<div class="copy">
+<p class="eyebrow">Anuradhapura　/　Sri Lanka</p>
+<h1>Waasala<br/><em>Eco Luxury</em></h1>
+
+</div>
+<div class="controls"><span aria-live="polite" id="counter">01 / 03</span><button aria-label="Previous photo">←</button><button aria-label="Next photo">→</button></div>
+</section>
+<form id="stay" action={ibe.url} method="get" target="_blank" rel="noopener">
+<label><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M3 22v-3a9 6 0 0 1 18 0v3Z"/></svg>Market
+<input type="hidden" name="cc" value={ibe.cc}/>
+<input type="hidden" name="oc" value={ibe.oc}/>
+<select name="na"><option value={ibe.resident}>Resident</option><option value={ibe.nonResident}>Non-Resident</option></select></label>
+<label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>Check-in<input required type="date" id="arrival" name="check-in"/></label>
+<label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>Check-out<input required type="date" id="departure" name="check-out"/></label>
+<button class="cta">Book now<small>Check availability</small></button>
+</form>
+<Offers/>
+<Heritage/>
+<section class="wrap story" id="story">
+<img loading="lazy" src="/images/entrance640.webp" alt="Greenery framing the entrance to Waasala"/>
+<div><p class="eyebrow">Our story</p><h2>A garden retreat in the ancient city</h2><p>Spend the morning exploring Anuradhapura’s ancient monuments. Return to Waasala for a swim beneath the trees and a quiet afternoon in the courtyard.</p><a href="/about-us/">Discover Waasala ↗</a></div>
+</section>
+<section class="wrap grid gap-8 md:grid-cols-2" id="rooms">
+{[['room','Rooms & suites','/packages/'],['food','Dining','/our-foods/']].map(([img,title,path])=><a href={path}><img class="aspect-[3/2] w-full object-cover" loading="lazy" src={'/images/'+img+'640.webp'} alt=""/><h3>{title} ↗</h3></a>)}
+</section>
+<section class="wrap story"><img loading="lazy" src="/images/terrace640.webp" alt="Dining terrace at Waasala"/><div><p class="eyebrow">Experiences</p><h2>During your stay</h2><p>Swim beneath the trees, watch a short film about Sri Lanka’s past or share a meal on the terrace.</p><a href="/experiences/">Explore all five experiences ↗</a></div></section>
+
+</main>
+<Footer/>
+
+<script>
+const scenes=document.querySelectorAll('.scene')
+let index=0
+document.querySelectorAll('.controls button').forEach((b,i)=>b.addEventListener('click',()=>{
+ scenes[index].classList.remove('active')
+ index=(index+(i?1:-1)+scenes.length)%scenes.length
+ scenes[index].classList.add('active')
+ document.querySelector('#counter')!.textContent='0'+(index+1)+' / 03'
+}))
+const arrival=document.querySelector<HTMLInputElement>('#arrival')!
+const departure=document.querySelector<HTMLInputElement>('#departure')!
+arrival.min=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Colombo'}).format(new Date())
+function update(){
+ departure.min=new Date(Date.parse(arrival.value||arrival.min)+86400000).toISOString().slice(0,10)
+ if(departure.value<departure.min)departure.value=''
+}
+update()
+arrival.addEventListener('change',update)
+</script>
+</body></html>

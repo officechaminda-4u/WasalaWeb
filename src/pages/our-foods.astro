@@ -1,0 +1,106 @@
+﻿---
+import Header from '../Header.astro'
+import Footer from '../Footer.astro'
+import '../style.css'
+
+const url='https://waasalaecoluxury.com/our-foods/'
+const dishes = [
+ [1,'Jaffna Crab Curry','Seafood'],
+ [3,'Negombo Prawn Curry','Seafood'],
+ [9,'South Coast Tuna Wrap','Seafood'],
+ [0,'Pot Biriyani','Rice & pasta'],
+ [5,'Chopsuey Rice','Rice & pasta'],
+ [7,'Italian Spaghetti','Rice & pasta'],
+ [11,'North Indian Poori Set','Breads & stir-fry'],
+ [19,'South Indian Chapatti Set','Breads & stir-fry'],
+ [21,'Shandong Stir-Fry','Breads & stir-fry'],
+ [13,'Pakora','Small plates'],
+ [15,'Buffalo Wings','Small plates'],
+ [17,'Chef’s Salad','Small plates']
+] as const
+const filters=['All dishes', ...new Set(dishes.map(d=>d[2]))]
+const enquiry='https://wa.me/94777999197?text='+encodeURIComponent('Hello Waasala, could you share the current dining menu, prices and serving times?')
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dining in Anuradhapura | Waasala Eco Luxury</title>
+<meta name="description" content="Explore dining at Waasala Eco Luxury in Anuradhapura, from Jaffna crab curry and Negombo prawn curry to pot biriyani. Ask the hotel for today’s menu."/>
+<link rel="canonical" href={url}/>
+<script type="application/ld+json" set:html={JSON.stringify({
+ '@context':'https://schema.org','@type':'CollectionPage',name:'Dining at Waasala Eco Luxury',url,
+ about:{'@type':'Hotel',name:'Waasala Eco Luxury',url:'https://waasalaecoluxury.com/'},
+ mainEntity:{'@type':'ItemList',itemListElement:dishes.map(([id,name],i)=>({'@type':'ListItem',position:i+1,name,image:new URL('/images/dining/'+id+'.webp',url).href}))}
+})}/>
+</head>
+<body>
+<Header/>
+<main>
+<section class="tabletop">
+<img src="/images/dining/biriyani.webp" srcset="/images/dining/0.webp 680w, /images/dining/biriyani.webp 1600w" alt="Waasala’s pot biriyani with prawns and fresh herbs" fetchpriority="high"/>
+<div>
+<p class="eyebrow">Dining in Anuradhapura</p>
+<h1>At the<br/><em>Waasala table</em></h1>
+<a href="#menu-start">Explore the dishes　↓</a>
+</div>
+</section>
+<section class="wrap" id="menu-start">
+<p class="eyebrow">From the kitchen</p>
+<h2>Dining at Waasala</h2>
+<p class="intro">For a taste of Sri Lanka’s coast, try the Jaffna crab curry or Negombo prawn curry with roast bread and pol sambol, a coconut relish. Explore more dishes from the kitchen below.</p>
+<div class="filters" role="group" aria-label="Filter dishes">
+{filters.map((name,i)=><button aria-pressed={i===0?'true':'false'}>{name}</button>)}
+</div>
+<div class="dishes">
+{dishes.map(([id,name,category])=><figure data-category={category}>
+<img loading="lazy" src={'/images/dining/'+id+'.webp'} alt={name}/>
+<figcaption>{name}</figcaption>
+</figure>)}
+</div>
+</section>
+<section class="invite">
+<p class="eyebrow">Plan your meal</p>
+<h2>What’s on today?</h2>
+<p>Ask us about today’s dishes, prices and serving times. If you have a food allergy or dietary requirement, please check with our team before ordering.</p>
+<a class="cta" href={enquiry}>Ask on WhatsApp ↗</a>
+</section>
+</main>
+<Footer/>
+<script>
+const filters=document.querySelectorAll<HTMLButtonElement>('.filters button')
+const dishes=document.querySelectorAll<HTMLElement>('[data-category]')
+filters.forEach((button,i)=>button.addEventListener('click',()=>{
+ filters.forEach(other=>other.setAttribute('aria-pressed',String(other===button)))
+ dishes.forEach(dish=>dish.hidden=i!==0 && dish.dataset.category!==button.textContent)
+}))
+</script>
+<style>
+.tabletop{position:relative;isolation:isolate;display:flex;align-items:center;padding:0 7%;min-height:clamp(430px,62svh,740px);background:#14251a;color:white}
+.tabletop img,.tabletop:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.tabletop:before{content:"";background:linear-gradient(90deg,#0a1d16eb,#0a1d1670 54%,transparent);z-index:-1}
+h1{font-size:clamp(56px,7.6vw,128px)}
+.tabletop a{border-bottom:1px solid #c6a13a;padding-bottom:6px}
+.intro,.invite p{max-width:680px;line-height:1.8}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:32px 0}
+.filters button{border:1px solid #bbc8be;border-radius:30px;padding:9px 18px;font-size:14px}
+.filters button[aria-pressed=true]{background:#183d32;color:white;border-color:#183d32}
+.dishes{display:grid;grid-template-columns:repeat(3,1fr);gap:38px 24px}
+figure img{aspect-ratio:4/3;object-fit:cover;width:100%}
+figcaption{font:clamp(22px,2vw,34px)/1.2 Georgia,serif;margin-top:14px}
+.invite{text-align:center;padding:70px 6%;background:#e9eee6}
+.invite p{margin:auto}
+.invite .cta{display:inline-block;margin-top:26px}
+@media(max-width:850px){.dishes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+.tabletop{align-items:end;padding-bottom:48px}
+.tabletop:before{background:linear-gradient(0deg,#081b13f5,#081b1388 60%,transparent)}
+h1{font-size:clamp(42px,12vw,65px)}
+.dishes{grid-template-columns:1fr;gap:28px}
+.filters{gap:7px}
+.filters button{font-size:13px;padding:9px 13px}
+}
+</style>
+</body>
+</html>

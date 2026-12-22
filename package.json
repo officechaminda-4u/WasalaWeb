@@ -1,0 +1,1 @@
+{"name":"waasala","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build","hostinger":"npm run build && node tools/hostinger.mjs"},"dependencies":{"@tailwindcss/vite":"^4.3.5","astro":"^7.5.3","sharp":"^0.35.6","tailwindcss":"^4.3.5"}}

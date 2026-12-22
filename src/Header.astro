@@ -1,0 +1,20 @@
+---
+const nav=[['Our story','/about-us/'],['Rooms','/packages/'],['Dining','/our-foods/'],['Experiences','/experiences/'],['Excursions','/our-heritages/'],['Gallery','/gallery/'],['Contact','/contact-us/']]
+---
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<filter id="gold-logo" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 .88  0 0 0 0 .61  -.5 -1.1 -.2 1.77 0"/>
+</filter></svg>
+<header>
+<a href="/" aria-label="Waasala home"><img src="/images/logo360.webp" alt="Waasala Eco Luxury" width="126"/></a>
+<nav id="nav">{nav.map(([title,path])=><a aria-current={Astro.url.pathname.startsWith(path)?"page":undefined} href={path}>{title}</a>)}</nav>
+<a class="cta" href="/#stay">Book a stay ↗</a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu ☰</button>
+</header>
+<script>
+const menu=document.querySelector('#menu')!
+const nav=document.querySelector('nav')!
+menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open'))))
+nav.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')})
+</script>
+<style>@media(min-width:951px) and (max-width:1150px){nav{gap:1.3vw;font-size:13px}header{padding:0 3%}}nav a[aria-current]{border-bottom:2px solid #c6a13a}</style>

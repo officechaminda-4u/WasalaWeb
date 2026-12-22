@@ -1,0 +1,55 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guest photo review | Waasala</title>
+<style>
+body{max-width:960px;margin:40px auto;padding:0 5%;background:#fdfbf7;color:#183d32;font:16px/1.6 Arial}h1,h2{font:normal 36px Georgia}a{color:inherit}section{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}img{width:100%;height:115px;object-fit:cover}#preview{height:300px;object-fit:contain}button{background:#183d32;color:white;border:none;padding:12px;cursor:pointer}section button{padding:3px}label,input{margin:14px 0}label{display:block}input[type=text]{width:95%;padding:12px}article{overflow-wrap:anywhere}output{display:block;font-weight:bold}
+</style>
+<a href="/gallery/">← View gallery</a><h1>Guest photo review</h1>
+<p>Changes appear in the local preview and the next website build. Choose a new photo or select one from the archive below.</p>
+<form><input type="file" accept="image/jpeg,image/png,image/webp"><img id="preview" hidden alt="Selected photo">
+<input type="text" maxlength="140" required aria-label="Photo caption" placeholder="Describe the moment for the gallery">
+<label><input type="checkbox" required> I have permission to publish this photo and its caption.</label>
+<button>Approve and add to gallery</button></form><output aria-live="polite"></output>
+<h2>Approved photos</h2><section></section>
+<h2>Archived thumbnails</h2><p>Use an original file where possible for better quality.</p><section></section>
+<script>
+const [file,caption,permission]=document.querySelectorAll('input'),[approved,archive]=document.querySelectorAll('section'),form=document.querySelector('form'),out=document.querySelector('output'),preview=document.querySelector('#preview')
+const root='/gallery-review/'
+let selected
+function choose(blob){
+ selected=blob;permission.checked=false;caption.value=''
+ if(preview.src)URL.revokeObjectURL(preview.src)
+ preview.hidden=!blob
+ if(blob)preview.src=URL.createObjectURL(blob)
+ form.scrollIntoView()
+}
+file.onchange=()=>choose(file.files[0])
+async function post(route,body){
+ const res=await fetch(root+route,{method:'POST',headers:{'X-Review':'confirmed','X-Caption':encodeURIComponent(caption.value)},body})
+ out.textContent=await res.text()
+ if(res.ok){form.reset();choose(null);await load()}
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!selected){out.textContent='Select a photo first.';return}
+ const button=form.querySelector('button')
+ button.disabled=true
+ try{await post('approve',selected)}finally{button.disabled=false}
+}
+async function load(){
+ const data=await (await fetch(root+'list')).json()
+ approved.replaceChildren();archive.replaceChildren()
+ if(!data.approved.length)approved.textContent='No guest photos approved yet.'
+ for(const row of data.approved){
+ const a=document.createElement('article'),b=document.createElement('button'),img=new Image()
+ img.src='/images/gallery/'+row.id+'-540.webp';img.alt=row.caption
+ b.textContent='Remove';b.onclick=()=>{if(confirm('Remove this photo from the gallery?'))post('remove',row.id)}
+ a.append(img,document.createTextNode(row.caption),document.createElement('br'),b);approved.append(a)
+ }
+ for(let i=0;i<data.count;i++){
+ const b=document.createElement('button'),img=new Image()
+ img.src=root+'photo/'+i;img.alt='Select archive photo '+(i+1);img.loading='lazy'
+ b.onclick=async()=>{file.value='';choose(await (await fetch(img.src)).blob())}
+ b.append(img);archive.append(b)
+ }
+}
+load()
+</script></html>

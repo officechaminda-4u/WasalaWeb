@@ -1,0 +1,90 @@
+﻿---
+import Moon from './Moon.astro'
+const offers=[
+ ['Early Bird',3,'rooms/queen-0-1440','rooms/queen-0-640','The sunlit Queen Suite'],
+ ['Last Minute',5,'gallery/7-1440','gallery/7-540','Golden flowers above the garden pool'],
+ ['Coupon',1,'dining/biriyani','dining/0','Pot biriyani from the Waasala kitchen']
+] as const
+---
+<section class="promos" aria-label="Exclusive offers" id="offers">
+<Moon/>
+<div class="showcase">
+<div class="feature-photo">
+{offers.map(([name,count,photo,thumb,alt],i)=><img class:list={{current:!i}} loading="lazy" src={'/images/'+photo+'.webp'} alt={alt}/>)}
+</div>
+<div class="choices">
+{offers.map(([name,count,photo,thumb],i)=><button aria-pressed={i===0?'true':'false'}><img loading="lazy" src={'/images/'+thumb+'.webp'} alt=""/>{name}</button>)}
+</div>
+<div class="copy-offer">
+<div class="offer-heading"><p class="eyebrow">Exclusive offers</p><button id="play" aria-label="Pause offers">Ⅱ</button></div>
+{offers.map(([name,count],i)=><article hidden={!!i}>
+<h2>{name}</h2>
+<div class="amount"><strong>{String(count).padStart(2,'0')}</strong><em>{count===1?'offer':'offers'}<br/>available</em></div>
+<a href={'https://wa.me/94777999197?text='+encodeURIComponent('Hello Waasala, please share your current '+name+' offers.')}>Ask about offers　→</a>
+</article>)}
+<small>Sample counts · Enquire via WhatsApp</small>
+</div>
+</div>
+</section>
+<script>
+const box=document.querySelector('.promos')!
+const buttons=box.querySelectorAll<HTMLButtonElement>('.choices button')
+const photos=box.querySelectorAll('.feature-photo img')
+const articles=box.querySelectorAll('article')
+const play=box.querySelector<HTMLButtonElement>('#play')!
+let current=0,visible=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function toggle(state:boolean){
+ paused=state
+ play.textContent=paused?'▷':'Ⅱ'
+ play.setAttribute('aria-label',paused?'Play offers':'Pause offers')
+}
+function select(i:number){
+ current=i
+ buttons.forEach((b,j)=>{
+ b.setAttribute('aria-pressed',String(i===j))
+ photos[j].classList.toggle('current',i===j)
+ articles[j].hidden=i!==j
+ })
+}
+toggle(paused)
+play.onclick=()=>toggle(!paused)
+buttons.forEach((b,i)=>b.onclick=()=>{select(i);toggle(true)})
+new IntersectionObserver(([entry])=>visible=entry.isIntersecting).observe(box)
+setInterval(()=>{
+ if(visible&&!paused&&!document.hidden&&!box.matches(':hover')&&!box.querySelector('article:focus-within'))select((current+1)%buttons.length)
+},6500)
+</script>
+<style>
+.promos{position:relative;overflow:hidden;padding:clamp(60px,7vw,118px) 0;isolation:isolate;background:linear-gradient(115deg,#f7edda,#fffaf0)}
+.promos :global(.moon){position:absolute;width:45%;top:4%;left:-14%;opacity:.49;z-index:-1}
+.showcase{display:grid;grid-template-columns:1.85fr 1fr;gap:16px 5%;width:min(84%,1220px);margin:auto;align-items:center}
+.feature-photo{position:relative;aspect-ratio:1.8;overflow:hidden}
+.feature-photo img{position:absolute;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s,transform 7s}
+.feature-photo img.current{opacity:1;transform:scale(1.05)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.choices button{font:italic clamp(16px,1.9vw,26px) Georgia;padding-bottom:7px;border-bottom:3px solid transparent}
+.choices img{width:100%;aspect-ratio:2;object-fit:cover;margin-bottom:8px;border-radius:4px}
+.choices [aria-pressed=true]{border-color:#ac741f}
+.choices [aria-pressed=true] img{outline:2px solid #ac741f;outline-offset:2px}
+.copy-offer{grid-column:2;grid-row:1/3}
+.offer-heading{display:flex;align-items:center;justify-content:space-between;color:#895512}
+.eyebrow:before{display:none}
+#play{width:36px;height:36px;border:1px solid #c7aa75;border-radius:50%}
+h2{font-size:clamp(38px,5.7vw,86px);font-style:italic;margin:12px 0 20px}
+.amount{display:flex;align-items:center;gap:1vw;font:clamp(18px,2vw,30px)/1.1 Georgia}
+strong{font:normal min(16vw,222px)/.95 Georgia;letter-spacing:-.08em;padding-right:.07em;color:#895512;animation:rise .6s}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}}
+article a{display:inline-block;border-bottom:1px solid #a37530;padding-bottom:6px;margin:30px 0 10px;font:italic clamp(18px,2vw,30px) Georgia}
+small{color:#705f48}
+@media(max-width:760px){
+.showcase{grid-template-columns:1fr;width:88%;gap:22px}
+.copy-offer{grid-column:1;grid-row:2}
+.amount{float:right;margin-top:-58px;font-size:15px}
+strong{font-size:17vw}
+h2{font-size:6.6vw}
+article a{margin-top:8px}
+.choices{gap:10px}
+.choices button{font-size:15px}
+.promos :global(.moon){width:70%}
+}
+</style>

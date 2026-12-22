@@ -1,0 +1,106 @@
+﻿---
+import Heritage from '../../Heritage.astro'
+import Header from '../../Header.astro'
+import Footer from '../../Footer.astro'
+import TripImage from '../../TripImage.astro'
+import {trips} from '../../trips'
+import '../../style.css'
+export function getStaticPaths(){
+ return [undefined,...trips.map(x=>x.slug)].map(slug=>({params:{slug}}))
+}
+const trip=trips.find(t=>t.slug===Astro.params.slug)
+const path=(slug:string)=>'/our-heritages/'+slug+'/'
+const url=new URL(trip?path(trip.slug):'/our-heritages/',Astro.site).href
+const title=trip?.name??'Anuradhapura excursions'
+const description=trip?trip.intro+' Plan a visit to '+trip.name+' from Waasala Eco Luxury in Anuradhapura.':'Discover seven places to visit from Waasala Eco Luxury, with approximate distances, maps and ideas for exploring Anuradhapura and Mihintale.'
+const pair=trips.find(t=>t.slug===trip?.pair)
+const mainEntity=trip?{'@type':'TouristAttraction',name:trip.name,description:trip.intro,url}:{'@type':'ItemList',itemListElement:trips.map((t,i)=>({'@type':'ListItem',position:i+1,name:t.name,url:new URL(path(t.slug),Astro.site).href}))}
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} | Waasala Eco Luxury</title>
+<meta name="description" content={description}/>
+<link rel="canonical" href={url}/>
+<script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':trip?'WebPage':'CollectionPage',url,name:title,description,mainEntity})}/>
+</head>
+<body>
+<Header/>
+<main>
+{trip && pair ? <>
+<section class="feature">
+<div>
+<a class="eyebrow" href="/our-heritages/">← All excursions</a>
+<h1>{trip.name}</h1>
+<p>{trip.intro}</p>
+{trip.km&&<p class="distance">About {trip.km} km from Waasala</p>}
+</div>
+<figure><TripImage trip={trip} large/></figure>
+</section>
+<section class="wrap guide">
+<div><p class="eyebrow">Exploring {trip.name}</p><h2>What to look for</h2><p>{trip.detail}</p>
+<a class="map" href={'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent('Waasala Eco Luxury, Anuradhapura, Sri Lanka')+'&destination='+encodeURIComponent(trip.name+', Anuradhapura, Sri Lanka')}>Directions from Waasala ↗</a>
+</div>
+<aside><h3>Plan your visit</h3><p>{trip.tip}</p>
+<a class="cta" href={'https://wa.me/94777999197?text='+encodeURIComponent('Hello Waasala, could you advise on transport and visiting times for '+trip.name+'?')}>Ask the hotel ↗</a></aside>
+<a class="next" href={path(pair.slug)}>Explore {pair.name} →</a>
+</section></> : <>
+<section class="landscape">
+<img src="/images/mihintale1600.webp" srcset="/images/mihintale640.webp 640w, /images/mihintale1600.webp 1600w" fetchpriority="high" alt="Mihintale rising above the trees"/>
+<div><p class="eyebrow">Excursions from Waasala</p>
+<h1>Discover<br/><em>Anuradhapura</em></h1>
+<a href="#places">Explore seven destinations ↓</a></div>
+</section>
+<Heritage/>
+<section id="places" class="wrap">
+<p class="eyebrow">A local guide</p><h2>Where to go from Waasala</h2>
+<p>Distances are approximate and measured from the hotel. Select a place for directions and ideas for your visit.</p>
+<div class="places">
+{trips.map(t=><a href={path(t.slug)}>
+<figure><TripImage trip={t}/></figure>
+<small>{t.km?t.km+' km from Waasala':'Twin Ponds'}</small>
+<h3>{t.name} <span>↗</span></h3><p>{t.intro}</p></a>)}
+</div>
+</section></>}
+</main>
+<Footer/>
+</body>
+</html>
+<style>
+.landscape,.feature{background:#183d32;color:#fdfbf7}
+.landscape{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(425px,62svh,750px);padding:40px 7%}
+.landscape img,.landscape:before{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-2}
+.landscape:before{content:"";background:linear-gradient(90deg,#071e19dd,#071e1944 80%);z-index:-1}
+.landscape a,.map{border-bottom:1px solid #c6a13a;padding-bottom:5px}
+h1{font-size:clamp(42px,7.6vw,116px)}
+.places{display:grid;grid-template-columns:repeat(3,1fr);gap:54px 28px;margin-top:42px}
+.places figure{aspect-ratio:1.5;overflow:hidden}
+small,.distance{display:block;margin-top:18px;color:#765b26;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.distance{color:#f5dc98}
+h3{font-size:clamp(28px,2.7vw,45px);margin:6px 0 12px}
+span{font:19px Arial;color:#907032}
+.places a:hover h3,.next:hover{text-decoration:underline;text-underline-offset:5px}
+.feature,.guide{display:grid;grid-template-columns:1fr 1fr}
+.feature div{padding:clamp(55px,7vw,130px) 5vw}
+.feature h1{font-size:4.75vw}
+.feature figure{position:relative;min-height:340px}
+.feature figure :global(img),.feature figure :global(svg){position:absolute;inset:0}
+.guide{gap:50px 7%;font-size:17px;line-height:1.8}
+.guide h2{font-size:clamp(34px,4vw,56px)}
+aside{padding:36px;background:#e9eee6}
+.map,.cta{display:inline-block;margin-top:24px}
+.next{font:30px Georgia;grid-column:1/-1;border-top:1px solid #c6a13a;padding-top:24px;text-align:right}
+@media(max-width:950px){.places{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+.feature,.guide,.places{grid-template-columns:1fr;gap:34px}
+.feature{gap:0}
+.feature h1{font-size:10vw;margin-bottom:20px}
+.feature figure{min-height:0;aspect-ratio:1.5}
+.landscape{align-items:end}
+.landscape:before{background:linear-gradient(0deg,#071e19ef,#071e1922)}
+h1{font-size:11.7vw}
+aside{padding:24px}
+}
+</style>
